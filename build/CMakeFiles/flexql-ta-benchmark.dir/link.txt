@@ -1,0 +1,1 @@
+/usr/bin/c++  -O3 -march=native -O3 -DNDEBUG "CMakeFiles/flexql-ta-benchmark.dir/tests/benchmark_flexql.cpp.o" "CMakeFiles/flexql-ta-benchmark.dir/src/client/flexql_api.cpp.o" "CMakeFiles/flexql-ta-benchmark.dir/src/network/protocol.cpp.o" -o /home/rahul/Desktop/Flexql-main/bin/flexql-ta-benchmark  -lpthread 

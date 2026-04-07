@@ -1,0 +1,8 @@
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/flexql-server.dir
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/flexql-client.dir
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/flexql-test.dir
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/flexql-benchmark.dir
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/flexql-ta-benchmark.dir
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/flexql-custom-bench.dir
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/edit_cache.dir
+/home/rahul/Desktop/Flexql-main/build/CMakeFiles/rebuild_cache.dir

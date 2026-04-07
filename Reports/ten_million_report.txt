@@ -1,0 +1,72 @@
+============================================================
+  FlexQL Benchmark
+============================================================
+  Server:          127.0.0.1:9010
+  Rows to insert:  10000000
+  Point queries:   1000
+============================================================
+
+[OK] Connected to server
+
+--- Phase 1: CREATE TABLE ---
+[OK] Table created
+     Time for single CREATE TABLE:  194 us  (0.194 ms)
+
+--- Phase 2: INSERT 10000000 rows ---
+  [ 10%] 1000000 / 10000000 rows  (97322 rows/sec, 10.3s elapsed)
+  [ 20%] 2000000 / 10000000 rows  (103306 rows/sec, 19.4s elapsed)
+  [ 30%] 3000000 / 10000000 rows  (104321 rows/sec, 28.8s elapsed)
+  [ 40%] 4000000 / 10000000 rows  (100968 rows/sec, 39.6s elapsed)
+  [ 50%] 5000000 / 10000000 rows  (99533 rows/sec, 50.2s elapsed)
+  [ 60%] 6000000 / 10000000 rows  (99174 rows/sec, 60.5s elapsed)
+  [ 70%] 7000000 / 10000000 rows  (99064 rows/sec, 70.7s elapsed)
+  [ 80%] 8000000 / 10000000 rows  (98341 rows/sec, 81.3s elapsed)
+  [ 90%] 9000000 / 10000000 rows  (97946 rows/sec, 91.9s elapsed)
+  [100%] 10000000 / 10000000 rows  (97916 rows/sec, 102.1s elapsed)
+[OK] Inserted 10000000 rows in 102.13 sec
+     Throughput:            97916 rows/sec
+     Single INSERT time:    avg 10 us  |  min 6 us  |  max 97854 us
+                            avg 0.010 ms  |  min 0.006 ms  |  max 97.854 ms
+
+--- Phase 3: SELECT * (full table scan) ---
+[OK] Full scan returned 10000000 rows
+     Time for single SELECT *:  9035712 us  (9035.712 ms / 9.04 sec)
+     Throughput:                1106720 rows/sec
+
+--- Phase 4: 1000 indexed point queries (SELECT WHERE ID = ?) ---
+[OK] 1000 point queries in 0.01 sec
+     Rows returned:              1000 (expected 1000)
+     Single query time:          avg 14 us  |  min 11 us  |  max 967 us
+     Throughput:                 71393 queries/sec
+
+--- Phase 5: 100 non-indexed filter scans (SELECT WHERE FIRST_NAME = ?) ---
+[OK] 100 filtered scans in 35.03 sec
+     Total rows matched:         38450380
+     Single scan time:           avg 350327 us  |  min 347030 us  |  max 360728 us
+                                 avg 350.327 ms  |  min 347.030 ms  |  max 360.728 ms
+
+--- Phase 6: SELECT specific columns (projection scan) ---
+[OK] Projection scan returned 10000000 rows
+     Time for single execution:  7887812 us  (7887.812 ms / 7.89 sec)
+
+--- Phase 7: Cache hit test (same query x1000) ---
+[OK] 1000 cached queries in 0.01 sec
+     Single cached query time:   avg 11 us  |  min 10 us  |  max 120 us
+
+============================================================
+  BENCHMARK SUMMARY  (10000000 rows)
+============================================================
+
+  Operation                                   Total     Avg/exec     Min/exec     Max/exec
+  ------------------------------------ ------------ ------------ ------------ ------------
+  CREATE TABLE (1 exec)                      0.00 s       194 us       194 us       194 us
+  INSERT (per row)                         102.13 s        10 us         6 us     97854 us
+  SELECT * full scan (1 exec)                9.04 s   9035712 us         -         -
+  SELECT WHERE pk=? (indexed)                0.01 s        14 us        11 us       967 us
+  SELECT WHERE col=? (full scan)            35.03 s    350327 us    347030 us    360728 us
+  SELECT cols (projection, 1 exec)           7.89 s   7887812 us         -         -
+  Cached query (cache hit)                   0.01 s        11 us        10 us       120 us
+
+  INSERT throughput:  97916 rows/sec
+  Scan throughput:    1106720 rows/sec
+============================================================
