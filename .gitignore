@@ -10,7 +10,7 @@ compile_commands.json
 bin/
 
 # Benchmark outputs
-benchmark_*_rows_*.txt
+# benchmark_*_rows_*.txt
 
 # OS/editor noise
 .DS_Store
