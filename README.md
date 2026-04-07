@@ -21,7 +21,7 @@ FlexQL is a high-performance, in-memory SQL-like database engine implemented in 
 - `src/`: Core database engine, server, and client implementations.
 - `include/`: Header files defining the APIs and data structures.
 - `tests/`: Automated test suite and benchmarking programs.
-- `bin/`: The directory where the compiled executables are placed.
+- `build/bin/`: The directory where the compiled executables are placed.
 
 ## Prerequisites
 
@@ -38,7 +38,18 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 ```
 
-After building, the executables will be available in the `bin/` directory.
+### Important for portability across systems
+
+Do not commit the `build/` directory or generated binaries in `build/bin/`.
+`CMake` generates absolute paths inside `build/` metadata, so moving/cloning the project to another machine requires a fresh configure:
+
+```bash
+rm -rf build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+```
+
+After building, the executables will be available in the `build/bin/` directory.
 
 ## Running the Application
 
@@ -47,7 +58,7 @@ After building, the executables will be available in the `bin/` directory.
 Start the FlexQL background server first so that clients can connect to it.
 
 ```bash
-cd bin/
+cd build/bin/
 ./flexql-server
 ```
 
@@ -55,10 +66,10 @@ cd bin/
 
 ### 2. Connect via Client
 
-Open a new terminal session, navigate to the `bin/` directory, and start the client application:
+Open a new terminal session, navigate to the `build/bin/` directory, and start the client application:
 
 ```bash
-cd bin/
+cd build/bin/
 ./flexql-client
 ```
 
@@ -76,13 +87,13 @@ To evaluate system performance (inserts and select throughput), run the included
 #### Benchmarking 1 Million Rows:
 Run the server in the background, sleep to let it initialize, run the benchmark against standard port 9005, and then kill the background server:
 ```bash
-bin/flexql-server 9005 & sleep 1 && bin/flexql-benchmark -p 9005 -n 1000000; kill %1
+build/bin/flexql-server 9005 & sleep 1 && build/bin/flexql-benchmark -p 9005 -n 1000000; kill %1
 ```
 
 #### Benchmarking 10 Million Rows & Saving Reports:
 To pipe the benchmark output successfully to your terminal *and* to a text file simultaneously, use the `tee` utility:
 ```bash
-bin/flexql-server 9000 & sleep 1 && bin/flexql-benchmark -p 9000 -n 10000000 | tee benchmark_report.txt; kill %1
+build/bin/flexql-server 9000 & sleep 1 && build/bin/flexql-benchmark -p 9000 -n 10000000 | tee benchmark_report.txt; kill %1
 ```
 
 ## Internal Architecture Constraints & Design Choices
@@ -102,11 +113,11 @@ cmake --build build -j"$(nproc)"
 ## For single client
 ```bash
 # From the project root directory
-./bin/flexql-server 9000
+./build/bin/flexql-server 9000
 
 # In another terminal
 # From the project root directory
-./bin/flexql-client 127.0.0.1 9000
+./build/bin/flexql-client 127.0.0.1 9000
 ```
 
 ## For multiple clients
@@ -117,7 +128,7 @@ seq 1 20 | xargs -I{} -P20 bash -c '
   {
     echo "SELECT 1;"
     echo ".quit"
-  } | ./bin/flexql-client 127.0.0.1 9000 > /tmp/flexql_client_{}.log 2>&1
+  } | ./build/bin/flexql-client 127.0.0.1 9000 > /tmp/flexql_client_{}.log 2>&1
 
 # Check multi-client results
 grep -h "Connected to FlexQL server" /tmp/flexql_client_*.log | wc -l
@@ -146,5 +157,5 @@ grep -hE "Error:|Cannot connect" /tmp/flexql_client_*.log | wc -l
 ROWS_1M=1000 ROWS_10M=2000 PORT=9010 ./scripts/run_all_benchmarks.sh
 
 # For Unit tests:
-./bin/flexql-server 9000 >/tmp/flexql_server.log 2>&1 & SERVER_PID=$!; sleep 1; ./bin/flexql-custom-bench --unit-test; RC=$?; kill $SERVER_PID; wait $SERVER_PID 2>/dev/null || true
+./build/bin/flexql-server 9000 >/tmp/flexql_server.log 2>&1 & SERVER_PID=$!; sleep 1; ./build/bin/flexql-custom-bench --unit-test; RC=$?; kill $SERVER_PID; wait $SERVER_PID 2>/dev/null || true
 ```

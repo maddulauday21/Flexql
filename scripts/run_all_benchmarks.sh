@@ -2,9 +2,9 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BIN_DIR="$PROJECT_DIR/bin"
 REPORTS_DIR="$PROJECT_DIR/Reports"
 BUILD_DIR="$PROJECT_DIR/build"
+BIN_DIR="$BUILD_DIR/bin"
 
 # Defaults (can be overridden: PORT=9000 ROWS_1M=1000000 ROWS_10M=10000000 ./scripts/run_all_benchmarks.sh)
 PORT="${PORT:-9000}"
@@ -93,6 +93,16 @@ run_one_benchmark() {
 
 echo "Project: $PROJECT_DIR"
 mkdir -p "$REPORTS_DIR"
+
+# If build cache comes from a different machine/path, wipe and reconfigure.
+if [[ -f "$BUILD_DIR/CMakeCache.txt" ]]; then
+  CACHED_SOURCE_DIR=$(grep '^CMAKE_HOME_DIRECTORY:INTERNAL=' "$BUILD_DIR/CMakeCache.txt" | cut -d'=' -f2- || true)
+  if [[ -n "$CACHED_SOURCE_DIR" && "$CACHED_SOURCE_DIR" != "$PROJECT_DIR" ]]; then
+    echo "Detected stale build cache from: $CACHED_SOURCE_DIR"
+    echo "Recreating build directory for current path: $PROJECT_DIR"
+    rm -rf "$BUILD_DIR"
+  fi
+fi
 
 # Build
 cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release

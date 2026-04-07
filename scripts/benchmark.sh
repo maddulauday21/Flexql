@@ -9,7 +9,8 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-BIN_DIR="$PROJECT_DIR/bin"
+BUILD_DIR="$PROJECT_DIR/build"
+BIN_DIR="$BUILD_DIR/bin"
 
 PORT=9001
 NUM_ROWS=100000
@@ -56,9 +57,21 @@ echo ""
 # ---- Check binaries ----
 if [[ ! -x "$BIN_DIR/flexql-server" ]] || [[ ! -x "$BIN_DIR/flexql-benchmark" ]]; then
     echo "Binaries not found. Building..."
-    mkdir -p "$PROJECT_DIR/build"
-    cd "$PROJECT_DIR/build"
-    cmake .. > /dev/null 2>&1
+    mkdir -p "$BUILD_DIR"
+
+    # If build cache comes from a different machine/path, wipe and reconfigure.
+    if [[ -f "$BUILD_DIR/CMakeCache.txt" ]]; then
+        CACHED_SOURCE_DIR=$(grep '^CMAKE_HOME_DIRECTORY:INTERNAL=' "$BUILD_DIR/CMakeCache.txt" | cut -d'=' -f2- || true)
+        if [[ -n "$CACHED_SOURCE_DIR" && "$CACHED_SOURCE_DIR" != "$PROJECT_DIR" ]]; then
+            echo "Detected stale build cache from: $CACHED_SOURCE_DIR"
+            echo "Recreating build directory for current path: $PROJECT_DIR"
+            rm -rf "$BUILD_DIR"
+            mkdir -p "$BUILD_DIR"
+        fi
+    fi
+
+    cd "$BUILD_DIR"
+    cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release > /dev/null 2>&1
     make -j"$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)" > /dev/null 2>&1
     cd "$PROJECT_DIR"
     echo "Build complete."

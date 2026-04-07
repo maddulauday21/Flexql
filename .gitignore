@@ -1,0 +1,16 @@
+# CMake / build output (machine-specific absolute paths are generated here)
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Compiled binaries
+bin/
+
+# Benchmark outputs
+benchmark_*_rows_*.txt
+
+# OS/editor noise
+.DS_Store
